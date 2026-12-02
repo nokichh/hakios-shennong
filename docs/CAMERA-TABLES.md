@@ -7,8 +7,9 @@
 
 Their content is sensor-vendor tuning data and register tables taken from Xiaomi's Android camera stack (and, for the C-PHY
 settings, from a GPL-2.0 kernel header), so it is not ours to publish. These two files were left out.
-**Without them `cam=` drivers do not build.** Everything else builds; leave
-the camera out of your kernel (`shennong_camera.c`) if you do not want it.
+**Without them `cam=` drivers are stubbed out via `__has_include`** in
+`bsd/dev/shennong_camera.c`, so the rest of the kernel still builds cleanly and
+automatically enables the full camera driver once both headers are added.
 
 ## What you have to provide
 

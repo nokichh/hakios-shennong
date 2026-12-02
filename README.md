@@ -1,5 +1,21 @@
 # HackiOS on the Xiaomi 14 Pro (shennong, Snapdragon 8 Gen 3)
 
+> **Fork of [mariqnetr/hakios-shennong](https://github.com/mariqnetr/hakios-shennong)** (`nokichh/hakios-shennong`), maintained and tested on a real Xiaomi 14 Pro (`shennong`) with additional GPU/display stability fixes and verified RAM-boot workflow.
+
+### Changes in this fork
+- **Adreno 750 (`A7XX`) Control Center / GMEM fix (`scripts/fix-mesa-a7xx.py`)**: updates `tools/mesa/freedreno-darwin.patch` (`fd6_draw.cc`) to emit `FD6_WAIT_FOR_IDLE | FD6_WAIT_FOR_ME | FD6_FLUSH_CCU_COLOR | FD6_FLUSH_CACHE | FD6_INVALIDATE_CACHE` before every `fb_read` draw on `CHIP >= A7XX`. Fixes Control Center vibrancy/blur diagonal corruption and UI freeze in native GMEM mode without `FD_MESA_DEBUG=sysmem` or `glfetch=0`.
+- **Table-free camera build fallback (`port/xnu/files/bsd/dev/shennong_camera.c`)**: guards `shennong_ovx9000.h` / `shennong_s5kjn1.h` with `__has_include` so the kernel compiles out of the box when proprietary sensor tables are omitted (`cam=` becomes a no-op until headers are provided per [docs/CAMERA-TABLES.md](docs/CAMERA-TABLES.md)).
+- **`configd` + Wi-Fi verification & build script wiring**: wires `scripts/fix-mkjobs.py` and `scripts/fix-mesa-a7xx.py` into `scripts/build-ios.sh` / `scripts/build-gl.sh`. Verified live `configd` service creation for `en0`, Control Center Wi-Fi toggle, and `Settings > Wi-Fi` scanning (`SCAN_REQ`/`SCAN_RESULT` discovering 2.4/5 GHz networks).
+- **Verified RAM-only `xl run` boot-args**:
+  - Add `fb_dyn=0` to prevent `fb_dyn=2` from stopping `SCAN_TEAR_AUTOREFRESH` (`fb_sync off`) across warm `xl run` reboots (which froze the command-mode OLED panel on an old frame while the RAM framebuffer kept updating).
+  - Use `fb_gpu=1 fb_flip=1 fb_dpu_scale=1 cpu_dvfs=0 thermal=1 thermal_batt=45` for hardware scaling/page-flip smooth UI without CPU pixel-copy bottlenecks (`xl screenshot` assumes 1440×3200 stride `5760` at `0xFC400000`, so omit `fb_dpu_scale=1` when capturing host screenshots).
+  - Recommended test line (`< 480` char budget):
+    `bootcpu=7 cpus=8 cpufreq=1 cpu_dvfs=0 thermal=1 thermal_batt=45 syna_touch=1 mg_reset=1 battmgr=1 fb_panel_hz=120 fb_hz=120 fb_threads=4 fb_dyn=0 fb_gpu=1 fb_flip=1 fb_dpu_scale=1 gpu=1 sgpu_dcvs=1 gpu_recover=1 wifi=1 wifi_ba=1 wifi_wide=1 wlan=13 wlan_driver=1 wlan_pause=0 wifi_station=1 wlan_fw=amss_lf.bin wlan_m3=m3_lf.bin wlan_board2=board2_lf.bin`
+- **Verified status on device in this fork** (Dec 2026):
+  - Directly verified on phone: Boot chain (`xnuloader`), Display (`120 Hz` + GPU/Control Center vibrancy GMEM fix), Touch (`syna_touch=1`), Buttons, GPU/Metal, Wi-Fi scan (`WCN7850` / `configd` / `Settings > Wi-Fi`), Battery charge reporting (`battmgr=1`).
+  - Present from upstream, pending on-device verification in this fork: Brightness/ALS (`bright=1`), Haptics (`haptic=4`), Gyro/Sensors (`snsrpc=1 gyro=1`), Bluetooth (`bt=4 ufs=2`), Audio speakers (`sound=4`), Cameras (needs user-extracted tables).
+  - Not started: Cellular modem / SIM, GNSS, NFC, fingerprint reader, hardware video codecs.
+
 This repository is the work done to run **iOS 16.5 on a Xiaomi 14 Pro** (codename `shennong`, SM8650-AB,
 Adreno 750, 1440×3200 LTPO panel). The kernel is Apple's open-source XNU (`xnu-8796.121.2`), the user space is the
 **unmodified iOS 16.5** (launchd → backboardd → SpringBoard → apps), and everything in between — the UEFI port, the

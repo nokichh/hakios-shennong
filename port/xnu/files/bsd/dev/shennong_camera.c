@@ -79,6 +79,7 @@
 #include <miscfs/devfs/devfs.h>
 #include <sys/redwood_camera.h>
 
+#if defined(__has_include) && __has_include("shennong_ovx9000.h") && __has_include("shennong_s5kjn1.h")
 #include "shennong_ovx9000.h"
 #include "shennong_s5kjn1.h"
 
@@ -4334,3 +4335,17 @@ shennong_camera_quiesce(void)
 	blocks_down();
 	power_down();
 }
+
+#else
+
+void
+shennong_camera_init(void)
+{
+}
+
+void
+shennong_camera_quiesce(void)
+{
+}
+
+#endif

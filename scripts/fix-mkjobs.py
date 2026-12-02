@@ -1,5 +1,6 @@
 # userland/mkjobs.py in the shennong-ios volume is not in git, so this is not a 00NN patch
-p = '/ios/hackios/userland/mkjobs.py'
+import sys
+p = sys.argv[1] if len(sys.argv) > 1 else '/ios/hackios/userland/mkjobs.py'
 s = open(p).read()
 n = s.count("for name in ('RWA_PACKED16',):")
 s = s.replace("""for name in ('RWA_PACKED16',):

@@ -18,6 +18,10 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$HERE/build/hackios/userland" "$HERE/build/gl-image"
 # the port's files, copied into the build directory
 rm -rf "$HERE/build/port" && cp -a "$HERE/port" "$HERE/build/port"
+for f in fix-mkjobs.py fix-mesa-a7xx.py fix-userland-bt.py; do
+	[ -f "$HERE/$f" ] && cp "$HERE/$f" "$HERE/build/$f"
+	[ -f "$HERE/scripts/$f" ] && cp "$HERE/scripts/$f" "$HERE/build/$f"
+done
 
 if command -v docker >/dev/null && docker info >/dev/null 2>&1; then RT=docker
 elif command -v podman >/dev/null; then
@@ -103,6 +107,8 @@ if [ -f /work/ca-share/QuartzCore-default.metallib ]; then
 fi
 # init with var_apfs, mg_reset, mg_dump (build-init.sh -> build/init-var-apfs), as build-ios.sh puts it in
 [ -f /work/init-var-apfs ] && cp /work/init-var-apfs init-var-apfs && echo "init: build/init-var-apfs"
+[ -f /work/fix-mkjobs.py ] && python3 /work/fix-mkjobs.py
+[ -f /work/fix-mesa-a7xx.py ] && python3 /work/fix-mesa-a7xx.py
 cp /work/inject_bt.c userland/src/; cp /work/bluetool.c userland/src/; cp /work/com.apple.BlueTool.plist userland/; python3 /work/fix-userland-bt.py
 # shennong's ambient light sensor for iOS's auto-brightness (build-als.sh -> build/als/libshennong-als.dylib): in
 # /redwood/share/als, and backboardd started with it beside libredwood.dylib. Without the library nothing changes. (Idempotent.)

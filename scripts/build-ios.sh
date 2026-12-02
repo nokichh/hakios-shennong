@@ -23,6 +23,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$HERE/build/out" "$HERE/build/hackios/userland" "$HERE/build/ios-image"
 # the port's files, copied into the build directory
 rm -rf "$HERE/build/port" && cp -a "$HERE/port" "$HERE/build/port"
+[ -f "$HERE/fix-mkjobs.py" ] && cp "$HERE/fix-mkjobs.py" "$HERE/build/fix-mkjobs.py"
+[ -f "$HERE/scripts/fix-mkjobs.py" ] && cp "$HERE/scripts/fix-mkjobs.py" "$HERE/build/fix-mkjobs.py"
 
 if command -v docker >/dev/null && docker info >/dev/null 2>&1; then RT=docker
 elif command -v podman >/dev/null; then
@@ -85,6 +87,7 @@ if [ -f /work/init-var-apfs ]; then
 fi
 # Files' "On My iPhone" and "Save to Files": their extensions' programs, too big for select-system.py's limit
 # (build/keep-big.py says more). The first build after this downloads and extracts the root filesystem again.
+[ -f /work/fix-mkjobs.py ] && python3 /work/fix-mkjobs.py
 [ -f /work/keep-big.py ] && python3 /work/keep-big.py ios165/select-system.py
 step "trees"
 # 1. iOS 16.5 out of Apple's IPSW (resumes: what is done is marked .done-*). First a quick look that
