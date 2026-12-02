@@ -2,37 +2,26 @@
 
 > **Fork of [mariqnetr/hakios-shennong](https://github.com/mariqnetr/hakios-shennong)** (`nokichh/hakios-shennong`), maintained and tested on a real Xiaomi 14 Pro (`shennong`) with additional GPU/display stability fixes and verified RAM-boot workflow.
 
-### Changes in this fork
+### Changes in this fork (`nokichh/hakios-shennong`)
 - **Adreno 750 (`A7XX`) Control Center / GMEM fix (`scripts/fix-mesa-a7xx.py`)**: updates `tools/mesa/freedreno-darwin.patch` (`fd6_draw.cc`) to emit `FD6_WAIT_FOR_IDLE | FD6_WAIT_FOR_ME | FD6_FLUSH_CCU_COLOR | FD6_FLUSH_CACHE | FD6_INVALIDATE_CACHE` before every `fb_read` draw on `CHIP >= A7XX`. Fixes Control Center vibrancy/blur diagonal corruption and UI freeze in native GMEM mode without `FD_MESA_DEBUG=sysmem` or `glfetch=0`.
 - **Table-free camera build fallback (`port/xnu/files/bsd/dev/shennong_camera.c`)**: guards `shennong_ovx9000.h` / `shennong_s5kjn1.h` with `__has_include` so the kernel compiles out of the box when proprietary sensor tables are omitted (`cam=` becomes a no-op until headers are provided per [docs/CAMERA-TABLES.md](docs/CAMERA-TABLES.md)).
 - **`configd` + Wi-Fi verification & build script wiring**: wires `scripts/fix-mkjobs.py` and `scripts/fix-mesa-a7xx.py` into `scripts/build-ios.sh` / `scripts/build-gl.sh`. Verified live `configd` service creation for `en0`, Control Center Wi-Fi toggle, and `Settings > Wi-Fi` scanning (`SCAN_REQ`/`SCAN_RESULT` discovering 2.4/5 GHz networks).
 - **Verified RAM-only `xl run` boot-args**:
-  - Add `fb_dyn=0` to prevent `fb_dyn=2` from stopping `SCAN_TEAR_AUTOREFRESH` (`fb_sync off`) across warm `xl run` reboots (which froze the command-mode OLED panel on an old frame while the RAM framebuffer kept updating).
-  - Use `fb_gpu=1 fb_flip=1 fb_dpu_scale=1 cpu_dvfs=0 thermal=1 thermal_batt=45` for hardware scaling/page-flip smooth UI without CPU pixel-copy bottlenecks (`xl screenshot` assumes 1440×3200 stride `5760` at `0xFC400000`, so omit `fb_dpu_scale=1` when capturing host screenshots).
+  - Pass `fb_dyn=0` to prevent `fb_dyn=2` from stopping `SCAN_TEAR_AUTOREFRESH` (`fb_sync off`) across warm `xl run` reboots (which froze the command-mode OLED panel on an old frame while the RAM framebuffer kept updating).
+  - Pass `fb_gpu=1 fb_flip=1 fb_dpu_scale=1 cpu_dvfs=0 thermal=1 thermal_batt=45` for hardware scaling/page-flip smooth UI without CPU pixel-copy bottlenecks (`xl screenshot` assumes 1440×3200 stride `5760` at `0xFC400000`, so omit `fb_dpu_scale=1` when capturing host screenshots).
   - Recommended test line (`< 480` char budget):
     `bootcpu=7 cpus=8 cpufreq=1 cpu_dvfs=0 thermal=1 thermal_batt=45 syna_touch=1 mg_reset=1 battmgr=1 fb_panel_hz=120 fb_hz=120 fb_threads=4 fb_dyn=0 fb_gpu=1 fb_flip=1 fb_dpu_scale=1 gpu=1 sgpu_dcvs=1 gpu_recover=1 wifi=1 wifi_ba=1 wifi_wide=1 wlan=13 wlan_driver=1 wlan_pause=0 wifi_station=1 wlan_fw=amss_lf.bin wlan_m3=m3_lf.bin wlan_board2=board2_lf.bin`
-- **Verified status on device in this fork** (Dec 2026):
-  - Directly verified on phone: Boot chain (`xnuloader`), Display (`120 Hz` + GPU/Control Center vibrancy GMEM fix), Touch (`syna_touch=1`), Buttons, GPU/Metal, Wi-Fi scan (`WCN7850` / `configd` / `Settings > Wi-Fi`), Battery charge reporting (`battmgr=1`).
-  - Present from upstream, pending on-device verification in this fork: Brightness/ALS (`bright=1`), Haptics (`haptic=4`), Gyro/Sensors (`snsrpc=1 gyro=1`), Bluetooth (`bt=4 ufs=2`), Audio speakers (`sound=4`), Cameras (needs user-extracted tables).
-  - Not started: Cellular modem / SIM, GNSS, NFC, fingerprint reader, hardware video codecs.
 
-This repository is the work done to run **iOS 16.5 on a Xiaomi 14 Pro** (codename `shennong`, SM8650-AB,
-Adreno 750, 1440×3200 LTPO panel). The kernel is Apple's open-source XNU (`xnu-8796.121.2`), the user space is the
-**unmodified iOS 16.5** (launchd → backboardd → SpringBoard → apps), and everything in between — the UEFI port, the
-loader, and drivers for the Qualcomm hardware — is written here. It builds on
-[hackios-xnu-kernel](https://github.com/oosexgang/hackios-xnu-kernel); this repo holds the **files of the shennong port**
-(laid out like upstream, to be copied over it), plus build scripts, tools and notes.
+This repository builds **iOS 16.5 on a Xiaomi 14 Pro** (`shennong`, SM8650-AB, Adreno 750, 1440×3200 LTPO panel) on top of
+[hackios-xnu-kernel](https://github.com/oosexgang/hackios-xnu-kernel) (`d82c64a3`). Nothing is flashed for the RAM-boot
+workflow (`fastboot boot`), and a reboot brings Android back cleanly.
 
-Nothing is flashed to run it: the phone is started with `fastboot boot`, the whole system lives in RAM, and a reboot
-brings Android back. (An "installed" variant with a boot menu next to Android exists too, see
-[docs/BUILD-AND-RUN.md](docs/BUILD-AND-RUN.md#installed-boot-with-a-menu).)
+> **Honest status in this fork (verified on real phone, Dec 2026):** boots cleanly to iOS 16.5 Home Screen with 120 Hz display,
+> touch, buttons, Adreno 750 GL UI (including Control Center blur fix), battery % display, and live Wi-Fi network scanning (`Settings > Wi-Fi`).
+> Upstream drivers for Bluetooth, brightness/ALS, haptics, gyro/sensors, speakers, sideloading, and flash storage are included in code
+> but **not yet enabled/verified in this fork's live build**; cellular modem, GNSS/location, Apple ID/activation, and camera tables are not working/not started.
 
-> **Status in one line:** it boots to the iOS home screen and is usable: touch, GPU-drawn UI at up to 120 Hz, Wi-Fi,
-> Bluetooth, battery, haptics, sensors, speakers, flash storage, sideloading. Cameras work only partly, microphones
-> are in progress, and the modem, GNSS, NFC and the fingerprint reader are not started.
-> This is research code written by bringing hardware up one register at a time. Expect rough edges.
-
-**Contents:** [What works](#what-works) · [What does not work](#what-does-not-work-yet) ·
+**Contents:** [Subsystem status](#what-works) · [What does not work](#what-does-not-work-yet) ·
 [What needs doing](#what-needs-doing) · [Quick start](#quick-start) · [Repository layout](#repository-layout) ·
 [What is not included](#what-is-not-included) · [Documentation](#documentation) · [Contributing](#contributing) · [Licence](#licence)
 
@@ -40,31 +29,28 @@ brings Android back. (An "installed" variant with a boot menu next to Android ex
 
 ## What works
 
-"Boot-arg" is a kernel argument that switches the driver on or tunes it (most
-drivers are opt-in so a bring-up step cannot hang a boot that does not need it).
+"Boot-arg" is a kernel argument that switches the driver on or tunes it (most drivers are opt-in). Status below reflects
+**what has actually been tested on the phone in this fork** vs upstream code not yet verified here.
 
-| Area | State | Notes |
+| Area | State (this fork) | Notes |
 |---|---|---|
-| **Boot chain** | works | Mu-Silicium UEFI port → HackiOS loader → XNU. 8 cores (`bootcpu=7 cpus=8`), GICv3 redistributors, about 9 GB of RAM for XNU |
-| **Display** | works | Command-mode DSI panel at **120 Hz**, tear-free frame sync, panel rate follows the screen and idles down to **1 Hz** (`fb_dyn=2` is the default), scalers/GPU fit an iPhone-sized frame onto the panel (`fb_phone`, `fb_gpu`, `fb_dpu_scale`) |
-| **Brightness** | works | iOS slider drives the panel (`bright=1`), auto-brightness from the light sensor with glide |
-| **Touch** | works | Synaptics TCM over SPI (`syna_touch=1`), multi-touch |
-| **Buttons** | works | Power and volume |
-| **CPU** | works | EPSS frequency control, per-load scaling (`cpufreq=1`) |
-| **Thermal** | works, tuned by use | Own thermal service: CPU/GPU kept under 80 °C, battery budget (`thermal=1 thermal_batt=45 touch_boost=600`). Sensor mapping was verified only partly, see [docs/SUBSYSTEMS.md](docs/SUBSYSTEMS.md#thermal) |
-| **GPU** | works | Adreno 750 brought up in 23 documented steps, kept on for the system to draw with (`gpu=1`): Mesa freedreno (OpenGL ES for CoreAnimation) and a Metal plug-in (`hakios-metal`). GPU DVFS 231–903 MHz (`sgpu_dcvs=1`), hang recovery (`gpu_recover=1`) |
-| **Wi-Fi** | works | WCN7850 on PCIe: power, SMMU, MHI/BHI firmware load, QMI, then Linux **ath12k on a LinuxKPI compatibility layer**. 5 GHz preferred, `en0` present before launchd starts |
-| **Bluetooth** | works | WCN7850 over UART, H4 bridged to a kernel control so iOS's `bluetoothd` runs; keyboard input via Bluetooth |
-| **Battery and charging** | works | Battery data from the DSP's battery manager, iOS battery health, Xiaomi fast-charge (`battmgr=1`, `xm_fast=1`, `chg_max=1`) |
-| **Haptics** | works | PM8550B vibrator with Android's and HyperOS's click waveforms for iOS taps (`haptic=4`) |
-| **Sensors** | works | Accelerometer and gyroscope (`gyro=1`), ambient light, proximity — through the sensor DSP's FastRPC (`snsrpc=1`) |
-| **Sound (output)** | works | **Both speakers**, full iOS volume: ADSP boot, AudioReach graph, TDM, CS35L43 amplifiers with Cirrus protection firmware, amps off after 3 s of silence (`adsp_step=11 sound=4 pd_wait=1000`) |
-| **Flash storage** | works | UFS read and write; writable APFS (own implementation); `/private/var` lives on flash so installed apps and data survive reboots |
-| **Sideloading** | works | TrollStore installs automatically; `.ipa` files install on the phone ([docs/sideload.md](docs/sideload.md)) |
-| **Files over USB** | works | The phone's file system mounted on a Mac over the USB cable (`src/usbfs`) |
-| **Flashlight** | works | PM8550 flash LED |
-| **Boot menu** | works | Installed boot with a menu, Android beside it, last choice remembered |
-| **GPU stress app** | works | `src/gpustress` (CoreAnimation layers + blurs, fps overlay), installed through TrollStore |
+| **Boot chain** | **works** | Mu-Silicium UEFI → HackiOS `xnuloader` → XNU, 8 cores (`bootcpu=7 cpus=8`), RAM-only via `fastboot boot` |
+| **Display** | **works** | Command-mode DSI panel at 120 Hz (`fb_panel_hz=120 fb_hz=120`); use `fb_dyn=0 fb_gpu=1 fb_flip=1 fb_dpu_scale=1` for hardware scaling and to prevent warm-reboot `SCAN_TEAR_AUTOREFRESH` freezes |
+| **Touch** | **works** | Synaptics TCM over SPI (`syna_touch=1`), multi-touch & Face-ID gestures (`mg_reset=1`) |
+| **Buttons** | **works** | Power and volume buttons |
+| **CPU** | **works** | EPSS frequency control (`cpufreq=1`, `cpu_dvfs=0` recommended for UI smoothness) |
+| **Thermal** | **works** | `shennong_thermal.c` (`thermal=1 thermal_batt=45`) capping CPU/GPU/battery temperatures |
+| **GPU / Metal** | **partly** | Adreno 750 GL/CoreAnimation works (with `scripts/fix-mesa-a7xx.py` Control Center GMEM fix, `sgpu_dcvs=1`, `gpu_recover=1`); full `hakios-metal` app coverage not yet tested here |
+| **Wi-Fi** | **partly** | WCN7850 (`ath12k` / LinuxKPI) + `configd` + `wifid`: live network scanning in `Settings > Wi-Fi` and Control Center toggle verified; AP join/DHCP traffic not yet tested here |
+| **Battery and charging** | **partly** | `battmgr=1` reports battery percentage & charging indicator in status bar; Xiaomi fast-charge (`xm_fast=1`) not tested here |
+| **Brightness** | not tested here | `ShennongBacklight.cpp` (`bright=1`) & `src/als/` exist from upstream, not built/tested in our image yet |
+| **Bluetooth** | not tested here | `shennong_bt.c` (`bt=4 ufs=2`) & `src/bluetooth/` / `fix-userland-bt.py` exist from upstream, not enabled in `root.apfs` yet |
+| **Haptics** | not tested here | `shennong_haptic.c` (`haptic=4`) exists from upstream, not enabled/tested yet |
+| **Sensors (gyro / ALS)** | not tested here | `shennong_snsrpc.c` (`snsrpc=1 gyro=1`) & `src/als/shennong_motion.c` exist from upstream, not enabled/tested yet |
+| **Sound (speakers)** | not tested here | Upstream ADSP + CS35L43 driver (`adsp_step=11 sound=4`) exists, not enabled/tested yet |
+| **Flashlight** | not tested here | Upstream `shennong_torch.c` exists, not enabled/tested yet |
+| **Flash storage / APFS-rw** | not tested here | RAM-only workflow used; flash `var_apfs` not tested here |
+| **Sideloading / Boot menu / Files over USB** | not tested here | `src/sideload`, `scripts/build-install.sh`, `tools/usbfs` exist from upstream, not tested here |
 
 ## What does not work (yet)
 
