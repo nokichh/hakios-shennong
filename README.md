@@ -1,5 +1,18 @@
 # HackiOS on the Xiaomi 14 Pro (shennong, Snapdragon 8 Gen 3)
 
+## New: iOS 27.2 (`24B119`, `xnu-12377.121.6`) — RAM-only port working!
+
+> **Latest verified build (Dec 30 2026, run `172759`, ~28.5 min):** **iOS 27.2 (`24B119`)** runs natively on a real **Xiaomi 14 Pro (`shennong`, SM8650, Adreno 750, WCN7850)** via [nokichh/hakios-xnu-kernel (`shennong-ios27`)](https://github.com/nokichh/hakios-xnu-kernel/tree/shennong-ios27) (commit `f17cb23c`). Full write-up, DTS package, launcher, and metrics: **[docs/IOS27.md](docs/IOS27.md)** · [`darwin27/`](darwin27/).
+>
+> - **RAM window**: `LOADER_CFLAGS="-DMAX_MEM_SIZE=0x3C0000000ULL"` (**13.0 GiB** contiguous) + `vm_compression_limit=131072` (fixes `kmem_data_shared_range` starvation and Jetsam `code 0x4`).
+> - **Display / GPU / UI**: **120 Hz** LTPO (`118.9 fps` peak, `0` frames `>20 ms`), Adreno 750 `metal2vulkan`/Turnip (`0` `SMMU REFUSED`), interactive **iPhone 18 Pro Max Dynamic Island (`2868`)**, brightness (`backlight=2`), Synaptics S3910 touch.
+> - **Connectivity & peripherals**: **Wi-Fi** (WCN7850/`ath12k`, 952 s joined, -43 dBm, 31,493 TX / 0 failed, 334,339 RX), **flashlight** (PM8550 dual-LED `ch 0+1`), **haptics** (HAP525 SPMI v7), **battery** (`battmgr`), **stereo speakers** (CS35L43 + ADSP/AudioReach, `8,400,640` frames, `0` dropped).
+> - **Open issues**: Bluetooth not yet ported, Settings (`Preferences`) occasional slow launch / `0x8badf00d`, `safetyalertsd` crash loop, missing `amp-B.wr`/`amp-T.wr` protection firmware.
+
+---
+
+## Legacy / fallback: iOS 16.5 port
+
 > **Fork of [mariqnetr/hakios-shennong](https://github.com/mariqnetr/hakios-shennong)** (`nokichh/hakios-shennong`), maintained and tested on a real Xiaomi 14 Pro (`shennong`) with additional GPU/display stability fixes and verified RAM-boot workflow.
 
 ### Changes in this fork (`nokichh/hakios-shennong`)

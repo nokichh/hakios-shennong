@@ -1,0 +1,74 @@
+/dts-v1/;
+
+// Xiaomi 14 Pro (shennong, SM8650).
+/ {
+	name = "shennong";
+	description = "Xiaomi 14 Pro";
+	soc = "sm8650";
+
+	features = "cpufreq-epss", "ddr-rpmh", "buttons-pmic", "touch-synaptics", "display-scan", "gpu-a750", "wifi-wcn7850", "torch-pm8350c", "haptic-hap525", "adsp-sm8650";
+
+	backlight {
+		type = "dcs";
+		panel-mode = "command";
+		min = <25>;
+		max = <4095>;
+		restore = <307>;
+		bytes = <2>;
+		byte-order = "msb-first";
+	};
+
+	touch-spi {
+		bus-pins = <48 49 50 51>;
+		interrupt = <162>;
+		reset = <161>;
+		io-supply = "ldob12";
+		analog-enable = <164>;
+		coordinates = <1440 3200>;
+	};
+
+	buttons {
+		pon = <0x013>;
+		pon-name = "the PMK8550's power-on block";
+		volume-up = <0x18d>;
+		volume-up-name = "GPIO6 of the PM8550";
+	};
+
+	rtc {
+		peripheral = <0x061>;
+		name = "the PMK8550's RTC";
+	};
+
+	wifi {
+		radio-model = <1>;
+		board-data = "bdwlan.elf";
+		regdb = "regdb_xiaomi.bin";
+	};
+
+	torch {
+		flash = <0x1ee>;
+		alarm = <0x10a>;
+	};
+
+	screen {
+		statusbar-leading-shift = <0>;
+		flip-region = <0x2b00000>;
+	};
+
+	loader {
+		fb-base = <0xfc400000>;
+		log-other-cpu;
+	};
+
+	uefi {
+		fd-base = <0xa7100000>;
+		fd-size = <0x300000>;
+		header-version = <4>;
+	};
+
+	boot {
+		fastboot-product = "shennong";
+		cpus = <8>;
+		bootargs = "bootcpu=7", "cpufreq=1", "buttons=1", "touchscreen=1", "thermal=0", "backlight=2", "gpu=1", "metal=1", "metal_profile=1", "gpu_recover=1", "sgpu_dcvs=1", "sgpu_speed=12", "wifi=1", "launchd_unsecure_cache=1";
+	};
+};

@@ -1,0 +1,99 @@
+/dts-v1/;
+
+// sm8650 (Qualcomm Snapdragon 8 Gen 3, "pineapple"). Verified against shennong.dts and 16.5 bring-up.
+/ {
+	name = "sm8650";
+	description = "Qualcomm Snapdragon 8 Gen 3 (SM8650)";
+
+	clocks {
+		gcc = <0x00100000>;
+		gcc-disp-ahb-cbcr = <0x27004>;
+		dispcc = <0x0af00000>;
+		dispcc-mdss-gdscr = <0x9000>;
+		dispcc-mdss-ahb-cbcr = <0x80a4>;
+	};
+
+	display {
+		dsi0 = <0x0ae94000>;
+		intf1 = <0x0ae36000>;
+		scanout-pipe = <0x0ae05000>;
+		scanout-pipe2 = <0x0ae07000>;
+		scanout-flush-bit = <0>;
+		scanout-flush-bit2 = <1>;
+		ctl0 = <0x0ae16000>;
+	};
+
+	pins {
+		tlmm = <0x0f100000>;
+	};
+
+	spmi {
+		core = <0x0c400000>;
+		cnfg = <0x0c42d000>;
+		observer = <0x0c440000>;
+		ee = <0>;
+		channels = <0x0c500000>;
+	};
+
+	rpmh {
+		cmd-db = <0x81c60000>;
+		cmd-db-size = <0x20000>;
+		rsc = <0x17a20000>;
+		tcs-offset = <0xd00>;
+	};
+
+	// Adreno 750 (gen7_9_1): qcom,kgsl-3d0@3d00000, qcom,gmu@3d69000, gpucc@3d90000, kgsl-smmu@3da0000, qfprom@221c2000
+	adreno {
+		gpu = <0x03d00000>;
+		gmu = <0x03d68000>;
+		gpucc = <0x03d90000>;
+		cx-misc = <0x03d9e000>;
+		rscc = <0x03d50000>;
+		smmu = <0x03da0000>;
+		pdc = <0x0b280000>;
+		qfprom = <0x221c2000>;
+		tsens = <0x0c22a000>;
+	};
+
+	smmu {
+		apps = <0x15000000>;
+		camera-stream = <0x800 0x20>;
+		audio-stream = <0x1001 0x80>;
+	};
+
+	pcie {
+		tcsr-clkref = <0x01ff1100>;
+		parf = <0x01c00000>;
+		phy = <0x01c06000>;
+		dbi = <0x60000000>;
+		atu = <0x60001000>;
+		conf = <0x60100000>;
+		mem = <0x60300000>;
+	};
+
+	thermal {
+		tsens = <0x0c228000 0x0c229000 0x0c22a000>;
+	};
+
+	cpufreq {
+		epss = <0x17d91000>;
+		epss-domain-size = <0x1000>;
+		// cpu@0..100 -> domain 0, cpu@200..400 -> domain 3, cpu@500..600 -> domain 1, cpu@700 -> domain 2
+		domains = <0x17d91000 0x17d94000 0x17d92000 0x17d93000>;
+		domain-cores = <2 3 2 1>;
+	};
+
+	platform {
+		io-base = <0x00400000>;
+		io-size = <0x3fc00000>;
+		psci = "smc";
+		gic-dist = <0x17100000>;
+		gic-redist = <0x17180000>;
+		gic-redist-size = <0x200000>;
+		gic-redist-stride = <0x40000>;
+		ufs = <0x01d84000>;
+		cores = <8>;
+		core-shift = <8>;
+		small-cores = <0x3>;
+	};
+};
