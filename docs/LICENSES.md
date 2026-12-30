@@ -16,7 +16,7 @@ not exhaustive: a file with no notice is listed as "author's, no licence file ye
 | `src/sideload/` (`tsboot.c`, `sign.py`, `libSystem.tbd`) | author's. `libSystem.tbd` is a hand-written list of exported symbol names, not an SDK file | | TrollStore itself is **not** included; download it from its project and follow its licence |
 | `scripts/`, `tools/`, `src/als`, `src/init-mg`, `src/battery`, `src/bluetooth`, `src/gpustress`, `src/ksu-module`, `docs/` | author's, no notice | | MIT (`LICENSE`) |
 | Firmware, extracted UEFI drivers, device dumps | **proprietary** (Qualcomm, Xiaomi, Cirrus, others) | | **not in this repo; do not add** |
-| Apple's iOS 16.5 | **proprietary** | downloaded from Apple's CDN to the user's machine by the scripts | not in this repo; do not add |
+| Apple's iOS 27.2 | **proprietary** | downloaded from Apple's CDN to the user's machine by the scripts | not in this repo; do not add |
 
 ## Vendor data (left out)
 
