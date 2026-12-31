@@ -54,6 +54,8 @@ def report(path, group=None):
             elif ab.startswith("gmem B") or ab.startswith("order B"):
                 ab = ab
             fresh = 2
+            # A skipped warm-up header must not inherit a previous sample's eligibility.
+            busy_ok = False
             continue
         if group is not None and ab != group:
             continue
@@ -97,10 +99,9 @@ def report(path, group=None):
                     counters["busy Mcycles/5s"].append(float(m.group(1)))
             if busy_ok:
                 known = "|".join(re.escape(c) for c in COUNTERS)
-                for name, val in re.findall(r" (" + known + r") (\d+(?:\.\d+)?)(?= |$)", m.group(2)):
-                    counters[name].append(float(val))
-                for name, val in re.findall(r" (" + known + r") (\d+) MB/s", m.group(2)):
-                    counters[name + " MB/s"].append(float(val))
+                pattern = r" (" + known + r") (\d+(?:\.\d+)?)( MB/s)?(?= |$)"
+                for name, val, unit in re.findall(pattern, m.group(2)):
+                    counters[name + unit].append(float(val))
         m = re.search(r"GMEM phases of (\d+) passes.*?loads (\d+), draws (\d+), stores (\d+)", line)
         if m and started:
             r["ph_n"] += 1
